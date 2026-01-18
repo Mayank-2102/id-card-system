@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student ID Card Registration</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center py-10 px-4">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 px-8 py-6 text-center">
+            <h1 class="text-3xl font-bold text-white">Student Registration</h1>
+            <p class="text-indigo-100 mt-2">Please fill in your details for the ID Card.</p>
+        </div>
+
+        <!-- Form -->
+        <form id="registrationForm" class="px-8 py-8 space-y-6">
+
+            <!-- School Selection (Hidden/Fixed for Demo) -->
+            <input type="hidden" id="schoolId" value="demo-school-001">
+
+            <!-- Personal Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Full Name -->
+                <div class="space-y-2">
+                    <label for="fullName" class="text-sm font-medium text-slate-700">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="e.g. John Doe"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                </div>
+
+                <!-- Class/Grade -->
+                <div class="space-y-2">
+                    <label for="grade" class="text-sm font-medium text-slate-700">Class & Section</label>
+                    <input type="text" id="grade" required placeholder="e.g. 10 - A"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                </div>
+
+                <!-- Roll Number -->
+                <div class="space-y-2">
+                    <label for="rollNo" class="text-sm font-medium text-slate-700">Roll Number</label>
+                    <input type="text" id="rollNo" required placeholder="e.g. 1024"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="space-y-2">
+                    <label for="dob" class="text-sm font-medium text-slate-700">Date of Birth</label>
+                    <input type="date" id="dob" required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="space-y-2">
+                <label for="address" class="text-sm font-medium text-slate-700">Address</label>
+                <textarea id="address" rows="2" required placeholder="Full residential address"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+
+            <div class="space-y-2">
+                <label for="phone" class="text-sm font-medium text-slate-700">Phone Number</label>
+                <input type="tel" id="phone" required placeholder="+91 98765 43210"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+            </div>
+
+            <!-- Photo Upload -->
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-slate-700 block">Student Photo</label>
+                <div class="flex items-center gap-6">
+                    <!-- Preview Circle -->
+                    <div
+                        class="w-24 h-24 rounded-full bg-slate-100 border-2 border-slate-200 overflow-hidden flex-shrink-0 relative">
+                        <img id="photoPreview" src="https://via.placeholder.com/150?text=Photo" alt="Preview"
+                            class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- File Input -->
+                    <div class="flex-1">
+                        <input type="file" id="photoInput" accept="image/*" required class="block w-full text-sm text-slate-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-full file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-indigo-50 file:text-indigo-700
+                            hover:file:bg-indigo-100 cursor-pointer">
+                        <p class="text-xs text-slate-500 mt-1">PNG, JPG up to 5MB. Passport size ratio recommended.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transform transition hover:-translate-y-0.5 focus:ring-4 focus:ring-indigo-300">
+                Submit Registration
+            </button>
+
+            <!-- Status Message -->
+            <div id="statusMessage" class="hidden p-4 rounded-lg text-sm text-center"></div>
+
+        </form>
+    </div>
+
+    <!-- Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // --- 1. CONFIGURATION ---
+        const SUPABASE_URL = 'https://tojngtlerjydmajvkjky.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_M3SwHhGOtxpyllkMpt3u9g_z3XkND3c';
+
+        // Initialize Supabase
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- 2. DOM ELEMENTS ---
+        const form = document.getElementById('registrationForm');
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMessage');
+
+        // --- 3. PHOTO PREVIEW ---
+        photoInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    photoPreview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- 4. FORM SUBMISSION ---
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            // UI Loading State
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.classList.add('opacity-75');
+
+            // Gather Data
+            const formData = {
+                school_id: document.getElementById('schoolId').value,
+                full_name: document.getElementById('fullName').value,
+                class_grade: document.getElementById('grade').value,
+                roll_no: document.getElementById('rollNo').value,
+                dob: document.getElementById('dob').value,
+                address: document.getElementById('address').value,
+                phone: document.getElementById('phone').value,
+                photoFile: photoInput.files[0]
+            };
+
+            console.log("Form Data Collected:", formData);
+
+            try {
+                // --- REAL IMPLEMENTATION ---
+                // Clean up previous logic if any remains inside try block before the actual steps
+                // (No changes needed here but including to anchor if necessary, though simpler to just swap variable names)
+
+                // 1. Upload Photo
+                // Create a unique file path: school_id/timestamp_filename
+                const filePath = `${formData.school_id}/${Date.now()}_${formData.photoFile.name.replace(/\s/g, '_')}`;
+
+                const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                    .from('id-photos')
+                    .upload(filePath, formData.photoFile);
+
+                if (uploadError) throw uploadError;
+
+                // 2. Get Public URL
+                const { data: { publicUrl } } = supabaseClient.storage
+                    .from('id-photos')
+                    .getPublicUrl(filePath);
+
+
+
+                // Let's rewrite this block to be safer.
+
+                // A. Get School ID (Simulated "Login" or URL param)
+                const { data: schoolData, error: schoolError } = await supabaseClient
+                    .from('schools')
+                    .select('id')
+                    .eq('slug', formData.school_id) // formData.school_id is 'demo-school-001'
+                    .single();
+
+                if (schoolError) throw new Error("School not found in database. Did you run the SQL script? " + schoolError.message);
+
+                // B. Insert Student
+                const { error: insertError } = await supabaseClient.from('students').insert({
+                    school_id: schoolData.id,
+                    full_name: formData.full_name,
+                    roll_no: formData.roll_no,
+                    class_grade: formData.class_grade,
+                    dob: formData.dob,
+                    address: formData.address,
+                    phone: formData.phone,
+                    photo_url: publicUrl
+                });
+
+                if (insertError) throw insertError;
+
+                // Success
+                showStatus('Registration successful! Data saved to Supabase.', 'success');
+                form.reset();
+                photoPreview.src = 'https://via.placeholder.com/150?text=Photo';
+
+            } catch (error) {
+                console.error(error);
+                showStatus('Error submitting form: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Registration';
+                submitBtn.classList.remove('opacity-75');
+            }
+        });
+
+        function showStatus(message, type) {
+            statusMsg.textContent = message;
+            statusMsg.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+
+            if (type === 'success') {
+                statusMsg.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                statusMsg.classList.add('bg-red-100', 'text-red-700');
+            }
+            statusMsg.classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>
